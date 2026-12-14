@@ -6,5 +6,6 @@ export function createCatalogRouter(service: CatalogService) {
   const router = Router();
   const controller = createCatalogController(service);
   router.get("/", controller.list);
+  router.get("/:id", controller.getById);
   return router;
 }

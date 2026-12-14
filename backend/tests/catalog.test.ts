@@ -48,3 +48,25 @@ describe("API del catálogo", () => {
     assert.ok(!JSON.stringify(body).includes("secreto"));
   });
 });
+
+describe("GET /api/solutions/:id", () => {
+  it("devuelve una solución activa", async () => {
+    const { status, body } = await request("/api/solutions/nova-crm");
+    assert.equal(status, 200);
+    assert.equal(body.data.name, "Nova CRM");
+  });
+});
+
+describe("GET /api/solutions/:id (casos negativos)", () => {
+  it("responde 404 si el id no existe", async () => {
+    const { status, body } = await request("/api/solutions/no-existe");
+    assert.equal(status, 404);
+    assert.equal(body.error.code, "NOT_FOUND");
+  });
+
+  it("responde 404 si la solución está inactiva", async () => {
+    const { status, body } = await request("/api/solutions/legacy-pos");
+    assert.equal(status, 404);
+    assert.equal(body.error.code, "NOT_FOUND");
+  });
+});
