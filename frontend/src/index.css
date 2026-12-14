@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6fa;
+  color: #1b2333;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.error {
+  background: #fdecec;
+  border: 1px solid #e5a3a3;
+  border-radius: 10px;
+  padding: 0 1rem 1rem;
+}
