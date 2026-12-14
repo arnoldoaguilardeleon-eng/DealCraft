@@ -7,4 +7,13 @@ function readPort(value: string | undefined): number {
   return port;
 }
 
-export const env = { port: readPort(process.env.PORT) };
+function readRequired(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Falta la variable de entorno ${name} (revisa backend/.env)`);
+  return value;
+}
+
+export const env = {
+  port: readPort(process.env.PORT),
+  databaseUrl: readRequired("DATABASE_URL"),
+};
