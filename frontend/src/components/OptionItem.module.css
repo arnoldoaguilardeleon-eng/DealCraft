@@ -1,0 +1,14 @@
+.item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid #d9dee7;
+  border-radius: 10px;
+  padding: 1rem;
+  cursor: pointer;
+}
+.item:focus-within { outline: 2px solid #2456c9; }
+.checked { border-color: #2456c9; background: #f3f7ff; }
+.item input { margin-top: 0.3rem; width: 1.1rem; height: 1.1rem; }
+.text { display: flex; flex-direction: column; gap: 0.15rem; }

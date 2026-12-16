@@ -1,9 +1,7 @@
+import { Link } from "react-router";
 import type { Solution } from "../types/solution";
+import { formatPrice } from "../utils/formatPrice";
 import styles from "./SolutionCard.module.css";
-
-function formatPrice(cents: number, currency: string) {
-  return new Intl.NumberFormat("es-MX", { style: "currency", currency }).format(cents / 100);
-}
 
 export function SolutionCard({ solution }: { solution: Solution }) {
   return (
@@ -21,6 +19,9 @@ export function SolutionCard({ solution }: { solution: Solution }) {
         <br />
         <small>{solution.licenseType}</small>
       </p>
+      <Link to={`/solutions/${solution.id}`} className={styles.action}>
+        Configurar
+      </Link>
     </article>
   );
 }

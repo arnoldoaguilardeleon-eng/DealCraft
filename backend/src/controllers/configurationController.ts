@@ -5,6 +5,15 @@ import type { ConfigurationService } from "../services/configurationService.js";
 
 export function createConfigurationController(service: ConfigurationService) {
   return {
+    async listOptions(req: Request<{ id: string }>, res: Response) {
+      const options = await service.listPublicOptions(req.params.id);
+      if (!options) {
+        notFound(req, res);
+        return;
+      }
+      res.json({ data: options });
+    },
+
     async validate(req: Request<{ id: string }>, res: Response) {
       const parsed = parseValidateBody(req.body);
       if (!parsed.ok) {
