@@ -1,14 +1,16 @@
 import { Link, useParams } from "react-router";
 import { OptionItem } from "../components/OptionItem";
+import { QuotePanel } from "../components/QuotePanel";
 import { ValidationPanel } from "../components/ValidationPanel";
 import { useConfigurator } from "../hooks/useConfigurator";
+import { MAX_USERS } from "../types/configurator";
 import { billingUnitLabel } from "../utils/billingUnitLabel";
 import { formatPrice } from "../utils/formatPrice";
 import styles from "./ConfiguratorPage.module.css";
 
 export function ConfiguratorPage() {
   const { id = "" } = useParams();
-  const { page, selected, validation, toggle, retry } = useConfigurator(id);
+  const { page, selected, validation, toggle, usersText, setUsersText, needsUsers, quote, retry } = useConfigurator(id);
 
   return (
     <main>
@@ -38,6 +40,21 @@ export function ConfiguratorPage() {
             {billingUnitLabel(page.solution.billingUnit)}
           </p>
 
+          {needsUsers && (
+            <label className={styles.users}>
+              Número de usuarios
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_USERS}
+                step={1}
+                value={usersText}
+                onChange={(event) => setUsersText(event.target.value)}
+              />
+            </label>
+          )}
+
           <h2>Módulos adicionales</h2>
           {page.options.length === 0 ? (
             <p>Esta solución no tiene módulos adicionales.</p>
@@ -54,18 +71,8 @@ export function ConfiguratorPage() {
             </div>
           )}
 
-          <h2>Resumen</h2>
-          <ul className={styles.summary}>
-            <li>Licencia base de {page.solution.name}</li>
-            {page.options
-              .filter((option) => selected.includes(option.id))
-              .map((option) => (
-                <li key={option.id}>
-                  {option.name} — {formatPrice(option.priceCents)} {billingUnitLabel(option.billingUnit)}
-                </li>
-              ))}
-          </ul>
-          <p className={styles.note}>El total lo calculará el motor de cotización del backend en la siguiente fase.</p>
+          <h2>Cotización</h2>
+          <QuotePanel quote={quote} />
 
           <ValidationPanel validation={validation} options={page.options} />
         </>

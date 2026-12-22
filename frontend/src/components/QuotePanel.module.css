@@ -1,0 +1,11 @@
+.quote { background: #fff; border: 1px solid #d9dee7; border-radius: 10px; padding: 0.75rem 1rem; }
+.lines { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.lines li { display: flex; justify-content: space-between; gap: 1rem; }
+.lines small { display: block; color: #5b667a; }
+.totals { margin: 0; display: grid; gap: 0.25rem; }
+.totals div { display: flex; justify-content: space-between; gap: 1rem; }
+.totals dt, .totals dd { margin: 0; }
+.total { border-top: 1px solid #d9dee7; padding-top: 0.5rem; margin-top: 0.25rem; font-size: 1.15rem; font-weight: 700; }
+.tax { color: #5b667a; font-size: 0.85rem; margin: 0.5rem 0 0; }
+.neutral { color: #5b667a; }
+.error { color: #b42318; }

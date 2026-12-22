@@ -1,5 +1,5 @@
 import type { Solution } from "../types/solution";
-import type { ConfigurationIssue, SolutionOption, ValidationResult } from "../types/configurator";
+import type { ConfigurationIssue, Quote, SolutionOption, ValidationResult } from "../types/configurator";
 
 export class NotFoundError extends Error {
   constructor() {
@@ -52,4 +52,27 @@ export async function validateSelection(
     return { valid: false, issues: details as ConfigurationIssue[] };
   }
   throw new Error(`La API respondió ${response.status}`);
+}
+
+export type QuoteResponse = { kind: "quoted"; quote: Quote } | { kind: "invalid" };
+
+/** Pide el total al backend. Los precios y el cálculo son siempre del servidor: aquí solo se envía la selección. */
+export async function fetchQuote(
+  id: string,
+  optionIds: string[],
+  users: number | undefined,
+  signal: AbortSignal,
+): Promise<QuoteResponse> {
+  const response = await fetch(`/api/solutions/${encodeURIComponent(id)}/quotes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(users === undefined ? { optionIds } : { optionIds, users }),
+    signal,
+  });
+  if (response.status === 404) throw new NotFoundError();
+  if (response.status === 422) return { kind: "invalid" }; // El ValidationPanel ya explica qué falla.
+  if (!response.ok) throw new Error(`La API respondió ${response.status}`);
+  const body: unknown = await response.json();
+  if (!isRecord(body) || !isRecord(body.data) || typeof body.data.monthlyTotalCents !== "number") throw unexpected();
+  return { kind: "quoted", quote: body.data as unknown as Quote };
 }
