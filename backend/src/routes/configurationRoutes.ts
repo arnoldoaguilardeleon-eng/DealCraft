@@ -7,5 +7,6 @@ export function createConfigurationRouter(service: ConfigurationService) {
   const controller = createConfigurationController(service);
   router.get("/:id/options", controller.listOptions);
   router.post("/:id/configurations/validate", controller.validate);
+  router.post("/:id/quotes", controller.quote);
   return router;
 }
