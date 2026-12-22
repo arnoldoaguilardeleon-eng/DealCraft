@@ -1,9 +1,11 @@
+import type { BillingUnit } from "./solution";
+
 export interface SolutionOption {
   id: string;
   name: string;
   description: string;
   priceCents: number;
-  billingUnit: string;
+  billingUnit: BillingUnit;
 }
 
 /** Un problema que el backend encontró en la selección. */

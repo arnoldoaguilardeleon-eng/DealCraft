@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Solution } from "../types/solution";
+import { billingUnitLabel } from "../utils/billingUnitLabel";
 import { formatPrice } from "../utils/formatPrice";
 import styles from "./SolutionCard.module.css";
 
@@ -17,7 +18,7 @@ export function SolutionCard({ solution }: { solution: Solution }) {
       <p className={styles.price}>
         Desde <strong>{formatPrice(solution.basePriceCents, solution.currency)}</strong>
         <br />
-        <small>{solution.licenseType}</small>
+        <small>{billingUnitLabel(solution.billingUnit)}</small>
       </p>
       <Link to={`/solutions/${solution.id}`} className={styles.action}>
         Configurar

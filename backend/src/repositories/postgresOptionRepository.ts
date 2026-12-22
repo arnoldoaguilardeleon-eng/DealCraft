@@ -1,9 +1,10 @@
 import type { Pool } from "pg";
 import type { OptionRule } from "../domain/configuration/validateConfiguration.js";
+import { parseBillingUnit } from "../types/billingUnit.js";
 import type { SolutionOption } from "../types/solutionOption.js";
 import type { OptionRepository } from "./optionRepository.js";
 
-type OptionRow = Omit<SolutionOption, "priceCents"> & { priceCents: string };
+type OptionRow = Omit<SolutionOption, "priceCents" | "billingUnit"> & { priceCents: string; billingUnit: string };
 
 export function createPostgresOptionRepository(pool: Pool): OptionRepository {
   return {
@@ -27,7 +28,11 @@ export function createPostgresOptionRepository(pool: Pool): OptionRepository {
         ),
       ]);
       return {
-        options: optionsResult.rows.map((row) => ({ ...row, priceCents: Number(row.priceCents) })),
+        options: optionsResult.rows.map((row) => ({
+          ...row,
+          priceCents: Number(row.priceCents),
+          billingUnit: parseBillingUnit(row.billingUnit),
+        })),
         rules: rulesResult.rows,
       };
     },

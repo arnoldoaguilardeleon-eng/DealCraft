@@ -1,3 +1,5 @@
+import type { BillingUnit } from "./billingUnit.js";
+
 export interface SolutionOption {
   id: string;
   solutionId: string;
@@ -5,6 +7,6 @@ export interface SolutionOption {
   description: string;
   /** Dinero en centavos (entero). */
   priceCents: number;
-  billingUnit: "per_user" | "per_organization";
+  billingUnit: BillingUnit;
   status: "active" | "inactive";
 }

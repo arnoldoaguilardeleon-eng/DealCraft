@@ -3,6 +3,7 @@ import {
   type ConfigurationError,
 } from "../domain/configuration/validateConfiguration.js";
 import type { OptionRepository } from "../repositories/optionRepository.js";
+import type { BillingUnit } from "../types/billingUnit.js";
 import type { CatalogService } from "./catalogService.js";
 
 export type ValidationOutcome =
@@ -15,7 +16,7 @@ export interface PublicOption {
   name: string;
   description: string;
   priceCents: number;
-  billingUnit: "per_user" | "per_organization";
+  billingUnit: BillingUnit;
 }
 
 export function createConfigurationService(catalog: CatalogService, optionRepository: OptionRepository) {

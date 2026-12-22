@@ -35,7 +35,7 @@ export function ConfiguratorPage() {
           <p>{page.solution.description}</p>
           <p className={styles.base}>
             Licencia base: <strong>{formatPrice(page.solution.basePriceCents, page.solution.currency)}</strong>{" "}
-            {page.solution.licenseType.toLowerCase()}
+            {billingUnitLabel(page.solution.billingUnit)}
           </p>
 
           <h2>Módulos adicionales</h2>
