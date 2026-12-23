@@ -40,7 +40,7 @@ Todo es de DealCraft. Cada punto se revisa antes de empezar.
 - `backend/src/data/solutions.ts` (datos en memoria) lista para Nova CRM las features antiguas ("Embudo de ventas", "Recordatorios"), distintas a las del seed. Solo afecta al modo sin base de datos.
 - Legacy POS es una licencia única; `billingUnit` solo modela cobros mensuales. Se dejó `per_organization` como marcador (está inactiva y no se publica). Si se reactiva hace falta un valor `one_time` (nueva migración y etiqueta en el frontend).
 - Todo es MXN y sin impuestos, por diseño.
-- El frontend no tiene pruebas automáticas; solo typecheck y build (el contrato con la API se vigila desde `backend/tests/savedQuoteContract.test.ts`).
+- El frontend tiene pruebas de estado, listado y guardado (Vitest + Testing Library); faltan las del configurador completo.
 - No hay autenticación: cualquiera con el id de una cotización la puede leer.
 
 ## Pruebas
