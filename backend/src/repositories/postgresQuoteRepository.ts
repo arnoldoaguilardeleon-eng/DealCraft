@@ -58,6 +58,12 @@ export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
       }
     },
 
+    async updateStatus(id, from, to) {
+      // La condición va en el mismo UPDATE: de dos peticiones simultáneas solo una afecta la fila.
+      const result = await pool.query("UPDATE quotes SET status = $2 WHERE id = $1 AND status = $3", [id, to, from]);
+      return result.rowCount === 1;
+    },
+
     async findById(id) {
       const header = await pool.query<QuoteRow>(
         `SELECT id, solution_id AS "solutionId", status, users, currency,

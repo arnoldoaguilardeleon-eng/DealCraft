@@ -21,6 +21,7 @@ Stack: React + TypeScript + Vite · Node + TypeScript + Express · PostgreSQL ·
 | 8 | Atajos en la raíz | `npm run dev` levanta backend y frontend juntos |
 | 9 | Cotizaciones guardadas | `POST /api/quotes` y `GET /api/quotes/:id`; migración 004 (estado `draft`) |
 | 10 | Guardar y consultar cotizaciones desde React | Botón «Guardar cotización» en el configurador y página `/quotes/:id`; usa los endpoints del #9 sin cambios en el backend |
+| 11 | Cambio de estado | `PATCH /api/quotes/:id/status` (`draft` → `sent` → `accepted`), solo backend y sin autenticación |
 
 ## Qué sigue (propuesta, sujeta a revisión)
 

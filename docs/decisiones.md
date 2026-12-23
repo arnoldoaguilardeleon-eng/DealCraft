@@ -14,3 +14,4 @@ Cada decisión: qué se eligió y por qué.
 10. **Pruebas contra PostgreSQL real son opcionales.** Se activan con `DEALCRAFT_TEST_DATABASE_URL` y usan esquemas temporales; sin la variable se omiten explícitamente. Lo verificado con simulaciones se documenta como tal.
 11. **Arquitectura mínima.** Repositorio → servicio → controlador, con una implementación en memoria para pruebas y desarrollo sin base.
 12. **DealCraft y Aether son proyectos separados.** DealCraft es el producto (configurador y cotizador); la IA será una capa posterior y opcional dentro de él, y nunca decide precios, módulos ni reglas. DealCraft no depende de Aether y no se mezclan sus planes.
+13. **Estados de cotización.** Solo `draft` → `sent` → `accepted`; lo demás responde `409`. El `UPDATE` exige el estado anterior para que no ganen dos peticiones. Limitación: sin autenticación, cualquiera con el id puede cambiar el estado.

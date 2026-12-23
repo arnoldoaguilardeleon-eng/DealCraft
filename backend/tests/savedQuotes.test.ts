@@ -68,6 +68,9 @@ describe("POST /api/quotes (cotizaciones guardadas)", () => {
       async findById() {
         return undefined;
       },
+      async updateStatus() {
+        return false;
+      },
     };
     const invalid = await call("POST", "/api/quotes", { solutionId: "nova-crm", optionIds: ["nova-seguimiento-estandar"], users: 2 }, counting);
     assert.equal(invalid.status, 422);
