@@ -1,8 +1,10 @@
 # Progreso de DealCraft
 
-Última actualización: 21/dic/2026.
+Última actualización: 22/dic/2026.
 
-DealCraft es un configurador y cotizador de soluciones empresariales (proyecto educativo, datos ficticios).
+DealCraft es un configurador y cotizador de soluciones empresariales para pymes que necesitan un CRM o un ERP (proyecto educativo, datos ficticios).
+La IA, cuando llegue, será una capa que se añade **después** del producto base; el backend y la base de datos seguirán siendo la fuente de verdad.
+**Aether** (antes AgentLab) es otro proyecto, independiente y fuera del alcance de DealCraft: DealCraft no depende de él.
 Stack: React + TypeScript + Vite · Node + TypeScript + Express · PostgreSQL · Node Test Runner.
 
 ## Hecho
@@ -18,15 +20,17 @@ Stack: React + TypeScript + Vite · Node + TypeScript + Express · PostgreSQL ·
 | 7 | Cotizador | `POST /api/solutions/:id/quotes` y total en pantalla; precios solo del servidor |
 | 8 | Atajos en la raíz | `npm run dev` levanta backend y frontend juntos |
 | 9 | Cotizaciones guardadas | `POST /api/quotes` y `GET /api/quotes/:id`; migración 004 (estado `draft`) |
+| 10 | Guardar y consultar cotizaciones desde React | Botón «Guardar cotización» en el configurador y página `/quotes/:id`; usa los endpoints del #9 sin cambios en el backend |
 
-## Qué sigue (en el orden del plan)
+## Qué sigue (propuesta, sujeta a revisión)
 
-1. **Flujo comercial**: cambiar el estado de una cotización (`draft` → `sent` → `accepted`), listarlas y mostrarlas en el frontend (guardar y ver una cotización).
-2. **Testing**: pruebas del frontend (hook y panel de cotización).
-3. **AgentLab**: el cliente describe su problema y DealCraft recomienda, configura y cotiza (Knowledge Hub, agent harness, evaluación). Primero una sesión de diseño de arquitectura.
-4. **MCP** y **harness de evaluación en Python**.
-5. **Docker y CI** (contenedores y GitHub Actions).
-6. **Entrega**: README en español y luego en inglés.
+Todo es de DealCraft. Cada punto se revisa antes de empezar.
+
+1. **Flujo comercial**: cambiar el estado de una cotización (`draft` → `sent` → `accepted`) y listar las cotizaciones guardadas. Las oportunidades comerciales se deciden después, no están aprobadas.
+2. **Testing**: pruebas del frontend (hooks y panel de cotización).
+3. **Asesor de IA como capa posterior** (dentro de DealCraft, sin framework de agentes ni microservicios): recomendaciones y base de conocimiento, con la regla de que la IA no inventa precios, módulos ni reglas y de que sus recomendaciones se validan contra el backend. Requiere una sesión de diseño previa; no se empieza hasta cerrar el producto base.
+4. **Docker y CI** (contenedores y GitHub Actions).
+5. **Entrega**: README en español y luego en inglés.
 
 ## Deuda conocida
 
@@ -34,7 +38,7 @@ Stack: React + TypeScript + Vite · Node + TypeScript + Express · PostgreSQL ·
 - `backend/src/data/solutions.ts` (datos en memoria) lista para Nova CRM las features antiguas ("Embudo de ventas", "Recordatorios"), distintas a las del seed. Solo afecta al modo sin base de datos.
 - Legacy POS es una licencia única; `billingUnit` solo modela cobros mensuales. Se dejó `per_organization` como marcador (está inactiva y no se publica). Si se reactiva hace falta un valor `one_time` (nueva migración y etiqueta en el frontend).
 - Todo es MXN y sin impuestos, por diseño.
-- El frontend no tiene pruebas automáticas; solo typecheck y build.
+- El frontend no tiene pruebas automáticas; solo typecheck y build (el contrato con la API se vigila desde `backend/tests/savedQuoteContract.test.ts`).
 - No hay autenticación: cualquiera con el id de una cotización la puede leer.
 
 ## Pruebas

@@ -113,6 +113,7 @@ export function useConfigurator(solutionId: string) {
     usersText,
     setUsersText,
     needsUsers,
+    users,
     quote,
     retry: () => setAttempt((n) => n + 1),
   };

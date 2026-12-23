@@ -1,4 +1,4 @@
-import type { BillingUnit } from "./solution";
+import type { BillingUnit } from "./solution.js";
 
 export interface SolutionOption {
   id: string;

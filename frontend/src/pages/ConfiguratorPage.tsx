@@ -1,8 +1,9 @@
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { OptionItem } from "../components/OptionItem";
 import { QuotePanel } from "../components/QuotePanel";
 import { ValidationPanel } from "../components/ValidationPanel";
 import { useConfigurator } from "../hooks/useConfigurator";
+import { useSaveQuote } from "../hooks/useSaveQuote";
 import { MAX_USERS } from "../types/configurator";
 import { billingUnitLabel } from "../utils/billingUnitLabel";
 import { formatPrice } from "../utils/formatPrice";
@@ -10,7 +11,17 @@ import styles from "./ConfiguratorPage.module.css";
 
 export function ConfiguratorPage() {
   const { id = "" } = useParams();
-  const { page, selected, validation, toggle, usersText, setUsersText, needsUsers, quote, retry } = useConfigurator(id);
+  const { page, selected, validation, toggle, usersText, setUsersText, needsUsers, users, quote, retry } = useConfigurator(id);
+  const { state: saveState, save } = useSaveQuote();
+  const navigate = useNavigate();
+
+  // Solo se puede guardar lo que el backend ya validó y cotizó.
+  const canSave = quote.status === "ready" && validation.status === "done" && validation.valid;
+
+  async function handleSave() {
+    const saved = await save(id, selected, needsUsers ? users : undefined);
+    if (saved) navigate(`/quotes/${saved.id}`);
+  }
 
   return (
     <main>
@@ -73,6 +84,15 @@ export function ConfiguratorPage() {
 
           <h2>Cotización</h2>
           <QuotePanel quote={quote} />
+
+          <div className={styles.actions}>
+            <button type="button" onClick={handleSave} disabled={!canSave || saveState.status === "saving"}>
+              {saveState.status === "saving" ? "Guardando…" : "Guardar cotización"}
+            </button>
+            {saveState.status === "error" && (
+              <p role="alert" className={styles.saveError}>{saveState.message}.</p>
+            )}
+          </div>
 
           <ValidationPanel validation={validation} options={page.options} />
         </>

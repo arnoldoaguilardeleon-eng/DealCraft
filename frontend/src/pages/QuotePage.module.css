@@ -1,0 +1,5 @@
+.meta { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: 0 0 1rem; }
+.meta dt { color: #5b667a; font-size: 0.85rem; }
+.meta dd { margin: 0; font-weight: 600; }
+.folio { font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 400; word-break: break-all; }
+.note { color: #5b667a; font-size: 0.85rem; }
