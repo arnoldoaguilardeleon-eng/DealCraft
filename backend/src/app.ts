@@ -4,10 +4,12 @@ import { inMemoryOptionRepository, type OptionRepository } from "./repositories/
 import { inMemoryQuoteRepository, type QuoteRepository } from "./repositories/quoteRepository.js";
 import { inMemorySolutionRepository, type SolutionRepository } from "./repositories/solutionRepository.js";
 import { createCatalogRouter } from "./routes/catalogRoutes.js";
+import { createProposalRouter } from "./routes/proposalRoutes.js";
 import { createConfigurationRouter } from "./routes/configurationRoutes.js";
 import { createQuoteRouter } from "./routes/quoteRoutes.js";
 import { createCatalogService } from "./services/catalogService.js";
 import { createConfigurationService } from "./services/configurationService.js";
+import { createProposalService } from "./services/proposalService.js";
 import { createQuoteService } from "./services/quoteService.js";
 
 /** Construye la app sin abrir un puerto: así las pruebas pueden inyectar otros repositorios. */
@@ -29,6 +31,7 @@ export function createApp(
   const configuration = createConfigurationService(catalog, optionRepository);
   app.use("/api/solutions", createConfigurationRouter(configuration));
   app.use("/api/quotes", createQuoteRouter(createQuoteService(configuration, quoteRepository)));
+  app.use("/api/proposals", createProposalRouter(createProposalService(configuration)));
 
   app.use(notFound);
   app.use(errorHandler);

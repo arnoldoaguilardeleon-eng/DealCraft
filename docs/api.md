@@ -30,6 +30,13 @@ Campo importante de cada solución: `billingUnit` (`per_user` o `per_organizatio
 
 Ejemplo (Nova CRM, 3 usuarios, Embudo): `monthlyTotalCents = 3 × 45000 + 29900 = 164900`.
 
+## Vista previa de propuesta (varias soluciones, sin guardar)
+
+`POST /api/proposals/preview` con `{ "solutions": [{ "solutionId", "optionIds", "users"? }] }` (de 1 a 10, sin repetir).
+
+- `200` → `{ currency, quotes: [{ solutionId, quote }], monthlyTotalCents }`.
+- Si una solución falla se rechaza toda: `404`, `400` (falta `users`) o `422`, con `solutionId` en `details`.
+
 ## Cotizaciones guardadas
 
 | Método y ruta | Descripción |
