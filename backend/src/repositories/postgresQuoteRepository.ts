@@ -1,0 +1,101 @@
+import type { Pool } from "pg";
+import type { Quote, QuoteLine } from "../domain/quote/calculateQuote.js";
+import { parseBillingUnit } from "../types/billingUnit.js";
+import type { SavedQuote, QuoteStatus } from "../types/savedQuote.js";
+import type { QuoteRepository } from "./quoteRepository.js";
+
+interface QuoteRow {
+  id: string;
+  solutionId: string;
+  status: QuoteStatus;
+  users: number | null;
+  currency: "MXN";
+  monthlyTotalCents: string; // BIGINT llega como texto
+  createdAt: Date;
+}
+
+interface LineRow {
+  itemId: string;
+  name: string;
+  kind: "base" | "option";
+  billingUnit: string;
+  unitPriceCents: string;
+  quantity: number;
+  totalCents: string;
+}
+
+export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
+  return {
+    async save({ solutionId, users, quote }) {
+      // Cabecera y partidas se guardan juntas o no se guarda nada.
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const header = await client.query<{ id: string; status: QuoteStatus; createdAt: Date }>(
+          `INSERT INTO quotes (solution_id, users, currency, monthly_total_cents)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id, status, created_at AS "createdAt"`,
+          [solutionId, users, quote.currency, quote.monthlyTotalCents],
+        );
+        const row = header.rows[0];
+        if (!row) throw new Error("No se pudo guardar la cotización");
+
+        for (const [position, line] of quote.lines.entries()) {
+          await client.query(
+            `INSERT INTO quote_lines
+               (quote_id, position, item_id, name, kind, billing_unit, unit_price_cents, quantity, total_cents)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            [row.id, position, line.id, line.name, line.kind, line.billingUnit, line.unitPriceCents, line.quantity, line.totalCents],
+          );
+        }
+        await client.query("COMMIT");
+        return { id: row.id, status: row.status, createdAt: row.createdAt.toISOString(), solutionId, users, quote };
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+
+    async findById(id) {
+      const header = await pool.query<QuoteRow>(
+        `SELECT id, solution_id AS "solutionId", status, users, currency,
+                monthly_total_cents AS "monthlyTotalCents", created_at AS "createdAt"
+         FROM quotes WHERE id = $1`,
+        [id],
+      );
+      const row = header.rows[0];
+      if (!row) return undefined;
+
+      const linesResult = await pool.query<LineRow>(
+        `SELECT item_id AS "itemId", name, kind, billing_unit AS "billingUnit",
+                unit_price_cents AS "unitPriceCents", quantity, total_cents AS "totalCents"
+         FROM quote_lines WHERE quote_id = $1 ORDER BY position`,
+        [id],
+      );
+      const lines: QuoteLine[] = linesResult.rows.map((line) => ({
+        id: line.itemId,
+        name: line.name,
+        kind: line.kind,
+        billingUnit: parseBillingUnit(line.billingUnit),
+        unitPriceCents: Number(line.unitPriceCents),
+        quantity: line.quantity,
+        totalCents: Number(line.totalCents),
+      }));
+
+      // Los subtotales no se guardan: se derivan de las partidas, así no pueden contradecirlas.
+      const subtotals: Quote["subtotals"] = { per_user: 0, per_organization: 0 };
+      for (const line of lines) subtotals[line.billingUnit] += line.totalCents;
+
+      return {
+        id: row.id,
+        solutionId: row.solutionId,
+        status: row.status,
+        users: row.users,
+        createdAt: row.createdAt.toISOString(),
+        quote: { currency: row.currency, lines, subtotals, monthlyTotalCents: Number(row.monthlyTotalCents) },
+      };
+    },
+  };
+}

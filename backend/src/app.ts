@@ -1,16 +1,20 @@
 import express from "express";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { inMemoryOptionRepository, type OptionRepository } from "./repositories/optionRepository.js";
+import { inMemoryQuoteRepository, type QuoteRepository } from "./repositories/quoteRepository.js";
 import { inMemorySolutionRepository, type SolutionRepository } from "./repositories/solutionRepository.js";
 import { createCatalogRouter } from "./routes/catalogRoutes.js";
 import { createConfigurationRouter } from "./routes/configurationRoutes.js";
+import { createQuoteRouter } from "./routes/quoteRoutes.js";
 import { createCatalogService } from "./services/catalogService.js";
 import { createConfigurationService } from "./services/configurationService.js";
+import { createQuoteService } from "./services/quoteService.js";
 
 /** Construye la app sin abrir un puerto: así las pruebas pueden inyectar otros repositorios. */
 export function createApp(
   repository: SolutionRepository = inMemorySolutionRepository,
   optionRepository: OptionRepository = inMemoryOptionRepository,
+  quoteRepository: QuoteRepository = inMemoryQuoteRepository,
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -22,7 +26,9 @@ export function createApp(
     res.json({ status: "ok" });
   });
   app.use("/api/solutions", createCatalogRouter(catalog));
-  app.use("/api/solutions", createConfigurationRouter(createConfigurationService(catalog, optionRepository)));
+  const configuration = createConfigurationService(catalog, optionRepository);
+  app.use("/api/solutions", createConfigurationRouter(configuration));
+  app.use("/api/quotes", createQuoteRouter(createQuoteService(configuration, quoteRepository)));
 
   app.use(notFound);
   app.use(errorHandler);

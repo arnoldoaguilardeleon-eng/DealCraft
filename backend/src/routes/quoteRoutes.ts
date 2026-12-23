@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { createQuoteController } from "../controllers/quoteController.js";
+import type { QuoteService } from "../services/quoteService.js";
+
+export function createQuoteRouter(service: QuoteService) {
+  const router = Router();
+  const controller = createQuoteController(service);
+  router.post("/", controller.create);
+  router.get("/:id", controller.getById);
+  return router;
+}
