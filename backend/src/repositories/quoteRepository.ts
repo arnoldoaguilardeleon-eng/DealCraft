@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { NewSavedQuote, QuoteStatus, SavedQuote } from "../types/savedQuote.js";
+import type { NewSavedQuote, QuoteStatus, QuoteSummary, SavedQuote } from "../types/savedQuote.js";
 
 /** Contrato de acceso a datos de cotizaciones guardadas. */
 export interface QuoteRepository {
@@ -7,6 +7,8 @@ export interface QuoteRepository {
   findById(id: string): Promise<SavedQuote | undefined>;
   /** Cambia el estado solo si sigue siendo `from`. Devuelve false si no cambió nada. */
   updateStatus(id: string, from: QuoteStatus, to: QuoteStatus): Promise<boolean>;
+  /** Las 50 más recientes. */
+  list(): Promise<QuoteSummary[]>;
 }
 
 /** Para pruebas y desarrollo sin base: vive en memoria y se pierde al reiniciar. */
@@ -26,6 +28,14 @@ export function createInMemoryQuoteRepository(): QuoteRepository {
     async findById(id) {
       const found = store.get(id);
       return found && structuredClone(found);
+    },
+    async list() {
+      return [...store.values()]
+        .reverse()
+        .slice(0, 50)
+        .map(({ id, solutionId, status, users, createdAt, quote }) => ({
+          id, solutionId, status, users, createdAt, currency: quote.currency, monthlyTotalCents: quote.monthlyTotalCents,
+        }));
     },
     async updateStatus(id, from, to) {
       const found = store.get(id);

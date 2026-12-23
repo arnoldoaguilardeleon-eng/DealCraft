@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { StatusActions } from "../components/StatusActions";
 import { QuotePanel } from "../components/QuotePanel";
 import { useSavedQuote } from "../hooks/useSavedQuote";
 import { quoteStatusLabel } from "../utils/quoteStatusLabel";
@@ -12,7 +13,7 @@ export function QuotePage() {
 
   return (
     <main>
-      <Link to="/">← Volver al catálogo</Link>
+      <Link to="/">← Volver al catálogo</Link> · <Link to="/quotes">Ver cotizaciones</Link>
 
       {state.status === "loading" && <p role="status">Cargando cotización…</p>}
 
@@ -52,6 +53,8 @@ export function QuotePage() {
               <dd className={styles.folio}>{state.saved.id}</dd>
             </div>
           </dl>
+
+          <StatusActions key={state.saved.id} id={state.saved.id} status={state.saved.status} onChanged={retry} />
 
           <QuotePanel quote={{ status: "ready", quote: state.saved.quote }} />
           <p className={styles.note}>

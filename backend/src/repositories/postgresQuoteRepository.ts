@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import type { Quote, QuoteLine } from "../domain/quote/calculateQuote.js";
 import { parseBillingUnit } from "../types/billingUnit.js";
-import type { SavedQuote, QuoteStatus } from "../types/savedQuote.js";
+import type { SavedQuote, QuoteStatus, QuoteSummary } from "../types/savedQuote.js";
 import type { QuoteRepository } from "./quoteRepository.js";
 
 interface QuoteRow {
@@ -56,6 +56,19 @@ export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
       } finally {
         client.release();
       }
+    },
+
+    async list() {
+      const result = await pool.query<QuoteRow>(
+        `SELECT id, solution_id AS "solutionId", status, users, currency,
+                monthly_total_cents AS "monthlyTotalCents", created_at AS "createdAt"
+         FROM quotes ORDER BY created_at DESC LIMIT 50`,
+      );
+      return result.rows.map((row): QuoteSummary => ({
+        ...row,
+        monthlyTotalCents: Number(row.monthlyTotalCents),
+        createdAt: row.createdAt.toISOString(),
+      }));
     },
 
     async updateStatus(id, from, to) {

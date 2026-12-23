@@ -1,4 +1,4 @@
-import type { SavedQuote } from "../types/savedQuote";
+import type { QuoteStatus, QuoteSummary, SavedQuote } from "../types/savedQuote";
 import { NotFoundError } from "./configuratorApi";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -45,4 +45,22 @@ export async function fetchSavedQuote(id: string, signal: AbortSignal): Promise<
   if (response.status === 404) throw new NotFoundError();
   if (!response.ok) throw new Error(`La API respondió ${response.status}`);
   return toSavedQuote(await response.json());
+}
+
+export async function listQuotes(signal: AbortSignal): Promise<QuoteSummary[]> {
+  const response = await fetch("/api/quotes", { signal });
+  if (!response.ok) throw new Error(`La API respondió ${response.status}`);
+  const body: unknown = await response.json();
+  if (!isRecord(body) || !Array.isArray(body.data)) throw unexpected();
+  return body.data as QuoteSummary[];
+}
+
+/** Un 409 significa que el estado ya cambió: no es un fallo, hay que volver a leer. */
+export async function changeQuoteStatus(id: string, status: QuoteStatus): Promise<void> {
+  const response = await fetch(`/api/quotes/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok && response.status !== 409) throw new Error(`La API respondió ${response.status}`);
 }

@@ -30,3 +30,13 @@ test("de dos cambios simultáneos solo uno gana", async () => {
   assert.deepEqual(results.map((r) => r.kind).sort(), ["conflict", "updated"]);
   assert.equal((await service.changeStatus("no-existe", "sent")).kind, "not_found");
 });
+
+test("el listado va de la más reciente a la más antigua y sin partidas", async () => {
+  const repository = createInMemoryQuoteRepository();
+  const quote = { currency: "MXN" as const, lines: [], subtotals: { per_user: 0, per_organization: 0 }, monthlyTotalCents: 5 };
+  const first = await repository.save({ solutionId: "a", users: null, quote });
+  const second = await repository.save({ solutionId: "b", users: null, quote });
+  const list = await repository.list();
+  assert.deepEqual(list.map((q) => q.id), [second.id, first.id]);
+  assert.equal("quote" in (list[0] ?? {}), false);
+});

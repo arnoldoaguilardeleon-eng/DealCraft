@@ -15,3 +15,14 @@ export interface SavedQuote extends NewSavedQuote {
   /** ISO 8601 en UTC. */
   createdAt: string;
 }
+
+/** Fila del listado: sin partidas. */
+export interface QuoteSummary {
+  id: string;
+  solutionId: string;
+  status: QuoteStatus;
+  users: number | null;
+  createdAt: string;
+  currency: "MXN";
+  monthlyTotalCents: number;
+}

@@ -25,6 +25,10 @@ export function createQuoteService(configuration: ConfigurationService, reposito
       return { kind: "updated", saved: { ...current, status: to } };
     },
 
+    list() {
+      return repository.list();
+    },
+
     findById(id: string) {
       return repository.findById(id);
     },

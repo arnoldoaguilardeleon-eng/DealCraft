@@ -68,6 +68,9 @@ describe("POST /api/quotes (cotizaciones guardadas)", () => {
       async findById() {
         return undefined;
       },
+      async list() {
+        return [];
+      },
       async updateStatus() {
         return false;
       },

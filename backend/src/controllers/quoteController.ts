@@ -54,6 +54,10 @@ export function createQuoteController(service: QuoteService) {
       }
     },
 
+    async list(_req: Request, res: Response) {
+      res.json({ data: await service.list() });
+    },
+
     async getById(req: Request<{ id: string }>, res: Response) {
       // Un id que no es UUID no puede existir: se responde 404 sin molestar a la base.
       const saved = UUID.test(req.params.id) ? await service.findById(req.params.id) : undefined;

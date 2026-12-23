@@ -13,3 +13,14 @@ export interface SavedQuote {
   createdAt: string;
   quote: Quote;
 }
+
+/** Fila de GET /api/quotes. */
+export interface QuoteSummary {
+  id: string;
+  solutionId: string;
+  status: QuoteStatus;
+  users: number | null;
+  createdAt: string;
+  currency: "MXN";
+  monthlyTotalCents: number;
+}
