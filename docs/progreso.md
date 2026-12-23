@@ -23,6 +23,7 @@ Stack: React + TypeScript + Vite · Node + TypeScript + Express · PostgreSQL ·
 | 10 | Guardar y consultar cotizaciones desde React | Botón «Guardar cotización» en el configurador y página `/quotes/:id`; usa los endpoints del #9 sin cambios en el backend |
 | 11 | Cambio de estado | `PATCH /api/quotes/:id/status` (`draft` → `sent` → `accepted`), solo backend y sin autenticación |
 | 12 | Listado y botones de estado | `GET /api/quotes` (50 más recientes), página `/quotes` y botones en `/quotes/:id`; sin autenticación, cualquiera puede ver y cambiar cotizaciones |
+| 13 | Integración continua | GitHub Actions: typecheck, pruebas y build en cada push a `main` y en pull requests |
 
 ## Qué sigue (propuesta, sujeta a revisión)
 
