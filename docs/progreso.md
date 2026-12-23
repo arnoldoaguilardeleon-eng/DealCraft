@@ -37,7 +37,7 @@ Todo es de DealCraft. Cada punto se revisa antes de empezar.
 
 ## Deuda conocida
 
-- Atlas ERP y Flux no tienen módulos adicionales; solo Nova CRM.
+- Flux no tiene módulos adicionales (Nova CRM y Atlas ERP sí).
 - `backend/src/data/solutions.ts` (datos en memoria) lista para Nova CRM las features antiguas ("Embudo de ventas", "Recordatorios"), distintas a las del seed. Solo afecta al modo sin base de datos.
 - Legacy POS es una licencia única; `billingUnit` solo modela cobros mensuales. Se dejó `per_organization` como marcador (está inactiva y no se publica). Si se reactiva hace falta un valor `one_time` (nueva migración y etiqueta en el frontend).
 - Todo es MXN y sin impuestos, por diseño.

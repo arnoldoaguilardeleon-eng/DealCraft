@@ -36,7 +36,7 @@ describe("GET /api/solutions/:id/options", () => {
   });
 
   it("una solución sin módulos devuelve una lista vacía", async () => {
-    const { status, body } = await get("/api/solutions/atlas-erp/options");
+    const { status, body } = await get("/api/solutions/flux-auto/options");
     assert.equal(status, 200);
     assert.deepEqual(body.data, []);
   });

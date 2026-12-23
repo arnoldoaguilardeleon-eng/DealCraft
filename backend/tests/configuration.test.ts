@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
@@ -103,7 +104,7 @@ describe("POST validate: el backend no confía en el cliente", () => {
   });
 
   it("una solución sin módulos acepta la selección vacía (200)", async () => {
-    const { status } = await post("/api/solutions/atlas-erp/configurations/validate", { optionIds: [] });
+    const { status } = await post("/api/solutions/flux-auto/configurations/validate", { optionIds: [] });
     assert.equal(status, 200);
   });
 
@@ -156,7 +157,9 @@ describe("POST validate: fallos internos", () => {
     assert.ok(!JSON.stringify(body).includes("secreto"));
   });
 
-  it("los datos de prueba coinciden con los de la semilla (3 módulos de Nova CRM)", () => {
-    assert.deepEqual(options.map((o) => o.id).sort(), [E, A, S].sort());
+  it("los módulos en memoria son los mismos que los de la semilla", () => {
+    const seed = readFileSync(new URL("../database/seeds/options.sql", import.meta.url), "utf8");
+    const ids = [...seed.matchAll(/\('([a-z-]+)', '(?:nova-crm|atlas-erp)',/g)].map((m) => m[1]);
+    assert.deepEqual(options.map((o) => o.id).sort(), ids.sort());
   });
 });

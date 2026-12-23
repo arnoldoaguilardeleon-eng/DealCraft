@@ -30,6 +30,33 @@ export const options: SolutionOption[] = [
     billingUnit: "per_organization",
     status: "active",
   },
+  {
+    id: "atlas-inventario",
+    solutionId: "atlas-erp",
+    name: "Inventarios",
+    description: "Control de entradas, salidas y existencias de productos.",
+    priceCents: 49900,
+    billingUnit: "per_organization",
+    status: "active",
+  },
+  {
+    id: "atlas-compras",
+    solutionId: "atlas-erp",
+    name: "Compras y proveedores",
+    description: "Órdenes de compra y registro de proveedores.",
+    priceCents: 34900,
+    billingUnit: "per_organization",
+    status: "active",
+  },
+  {
+    id: "atlas-contabilidad",
+    solutionId: "atlas-erp",
+    name: "Contabilidad",
+    description: "Registro contable y reportes financieros.",
+    priceCents: 69900,
+    billingUnit: "per_organization",
+    status: "active",
+  },
 ];
 
 export const rulesBySolution: Record<string, OptionRule[]> = {
@@ -38,4 +65,5 @@ export const rulesBySolution: Record<string, OptionRule[]> = {
     { optionId: "nova-seguimiento-avanzado", type: "requires", relatedOptionId: "nova-embudo" },
     { optionId: "nova-seguimiento-avanzado", type: "excludes", relatedOptionId: "nova-seguimiento-estandar" },
   ],
+  "atlas-erp": [{ optionId: "atlas-compras", type: "requires", relatedOptionId: "atlas-inventario" }],
 };

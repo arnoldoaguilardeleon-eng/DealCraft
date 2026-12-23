@@ -9,8 +9,8 @@ INSERT INTO solutions (id, name, description, category, features, license_type, 
 VALUES
   ('nova-crm', 'Nova CRM', 'Seguimiento de prospectos y clientes para equipos comerciales.', 'CRM',
    ARRAY['Contactos', 'Historial de actividades'], 'Por usuario al mes', 'per_user', 45000, 'active'),
-  ('atlas-erp', 'Atlas ERP', 'Finanzas, compras e inventario en un solo sistema.', 'ERP',
-   ARRAY['Contabilidad', 'Compras', 'Inventario'], 'Por usuario al mes', 'per_user', 120000, 'active'),
+  ('atlas-erp', 'Atlas ERP', 'Gestión de catálogo de productos, con módulos de inventario, compras y contabilidad.', 'ERP',
+   ARRAY['Catálogo de productos'], 'Por usuario al mes', 'per_user', 60000, 'active'),
   ('flux-auto', 'Flux Automatización', 'Flujos para automatizar tareas repetitivas entre áreas.', 'Automatización',
    ARRAY['Flujos', 'Notificaciones', 'Aprobaciones'], 'Por paquete al mes', 'per_organization', 300000, 'active'),
   -- Legacy POS es una licencia única, pero billing_unit solo admite cobros recurrentes.
