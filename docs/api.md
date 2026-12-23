@@ -37,6 +37,16 @@ Ejemplo (Nova CRM, 3 usuarios, Embudo): `monthlyTotalCents = 3 × 45000 + 29900 
 - `200` → `{ currency, quotes: [{ solutionId, quote }], monthlyTotalCents }`.
 - Si una solución falla se rechaza toda: `404`, `400` (falta `users`) o `422`, con `solutionId` en `details`.
 
+## Propuestas guardadas
+
+| Método y ruta | Descripción |
+|---|---|
+| `POST /api/proposals` | El cuerpo de la vista previa más `clientName` (ficticio, 1 a 120). Recalcula y guarda todo o nada. `201` |
+| `GET /api/proposals` | Las 50 más recientes, sin detalle |
+| `GET /api/proposals/:id` | La propuesta con sus cotizaciones |
+
+Las cotizaciones de una propuesta no aparecen en `GET /api/quotes` y su estado no se cambia por separado (`409`).
+
 ## Cotizaciones guardadas
 
 | Método y ruta | Descripción |

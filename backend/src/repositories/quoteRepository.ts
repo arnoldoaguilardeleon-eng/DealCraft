@@ -31,6 +31,7 @@ export function createInMemoryQuoteRepository(): QuoteRepository {
     },
     async list() {
       return [...store.values()]
+        .filter((saved) => !saved.proposalId)
         .reverse()
         .slice(0, 50)
         .map(({ id, solutionId, status, users, createdAt, quote }) => ({

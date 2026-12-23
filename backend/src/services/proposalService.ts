@@ -1,6 +1,8 @@
 import type { ConfigurationError } from "../domain/configuration/validateConfiguration.js";
 import type { Quote } from "../domain/quote/calculateQuote.js";
+import type { ProposalRepository } from "../repositories/proposalRepository.js";
 import type { ProposalItem } from "../schemas/proposalBody.js";
+import type { SavedProposal } from "../types/savedProposal.js";
 import type { ConfigurationService } from "./configurationService.js";
 
 export interface ProposalPreview {
@@ -15,8 +17,32 @@ export type ProposalOutcome =
   | { kind: "invalid"; errors: Array<ConfigurationError & { solutionId: string }> }
   | { kind: "quoted"; proposal: ProposalPreview };
 
-export function createProposalService(configuration: ConfigurationService) {
-  return {
+export type CreateProposalOutcome =
+  | Exclude<ProposalOutcome, { kind: "quoted" }>
+  | { kind: "created"; saved: SavedProposal };
+
+export function createProposalService(configuration: ConfigurationService, repository: ProposalRepository) {
+  const service = {
+    /** Recalcula siempre en el servidor y guarda el resultado. */
+    async create(clientName: string, items: ProposalItem[]): Promise<CreateProposalOutcome> {
+      const outcome = await service.preview(items);
+      if (outcome.kind !== "quoted") return outcome;
+      const { monthlyTotalCents, quotes } = outcome.proposal;
+      const saved = await repository.save({
+        clientName,
+        monthlyTotalCents,
+        quotes: quotes.map(({ solutionId, quote }) => ({
+          solutionId,
+          quote,
+          users: items.find((item) => item.solutionId === solutionId)?.users ?? null,
+        })),
+      });
+      return { kind: "created", saved };
+    },
+
+    list: () => repository.list(),
+    findById: (id: string) => repository.findById(id),
+
     /** Cotiza cada solución con las mismas reglas y precios de siempre. Si una falla, falla toda. */
     async preview(items: ProposalItem[]): Promise<ProposalOutcome> {
       const notFound: string[] = [];
@@ -50,6 +76,7 @@ export function createProposalService(configuration: ConfigurationService) {
       return { kind: "quoted", proposal: { currency: "MXN", quotes, monthlyTotalCents } };
     },
   };
+  return service;
 }
 
 export type ProposalService = ReturnType<typeof createProposalService>;

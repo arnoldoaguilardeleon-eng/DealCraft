@@ -6,5 +6,8 @@ export function createProposalRouter(service: ProposalService) {
   const router = Router();
   const controller = createProposalController(service);
   router.post("/preview", controller.preview);
+  router.post("/", controller.create);
+  router.get("/", controller.list);
+  router.get("/:id", controller.getById);
   return router;
 }

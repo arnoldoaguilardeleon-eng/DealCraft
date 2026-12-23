@@ -16,6 +16,7 @@ const SCRIPTS = [
   "migrations/002_create_options_and_rules.sql",
   "migrations/003_fix_solution_billing_units.sql",
   "migrations/004_create_quotes.sql",
+  "migrations/006_create_proposals.sql",
   "seeds/solutions.sql",
   "seeds/options.sql",
 ].map(sql);

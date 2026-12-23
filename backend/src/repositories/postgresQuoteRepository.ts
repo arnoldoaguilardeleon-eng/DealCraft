@@ -1,10 +1,11 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import type { Quote, QuoteLine } from "../domain/quote/calculateQuote.js";
 import { parseBillingUnit } from "../types/billingUnit.js";
-import type { SavedQuote, QuoteStatus, QuoteSummary } from "../types/savedQuote.js";
+import type { NewSavedQuote, SavedQuote, QuoteStatus, QuoteSummary } from "../types/savedQuote.js";
 import type { QuoteRepository } from "./quoteRepository.js";
 
 interface QuoteRow {
+  proposalId?: string | null;
   id: string;
   solutionId: string;
   status: QuoteStatus;
@@ -24,6 +25,28 @@ interface LineRow {
   totalCents: string;
 }
 
+/** Inserta cabecera y partidas dentro de una transacción que abre quien la llama. */
+export async function insertQuote(client: PoolClient, { solutionId, users, quote, proposalId }: NewSavedQuote, position?: number) {
+  const header = await client.query<{ id: string; status: QuoteStatus; createdAt: Date }>(
+    `INSERT INTO quotes (solution_id, users, currency, monthly_total_cents, proposal_id, proposal_position)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, status, created_at AS "createdAt"`,
+    [solutionId, users, quote.currency, quote.monthlyTotalCents, proposalId ?? null, position ?? null],
+  );
+  const row = header.rows[0];
+  if (!row) throw new Error("No se pudo guardar la cotización");
+
+  for (const [index, line] of quote.lines.entries()) {
+    await client.query(
+      `INSERT INTO quote_lines
+         (quote_id, position, item_id, name, kind, billing_unit, unit_price_cents, quantity, total_cents)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [row.id, index, line.id, line.name, line.kind, line.billingUnit, line.unitPriceCents, line.quantity, line.totalCents],
+    );
+  }
+  return row;
+}
+
 export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
   return {
     async save({ solutionId, users, quote }) {
@@ -31,23 +54,7 @@ export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        const header = await client.query<{ id: string; status: QuoteStatus; createdAt: Date }>(
-          `INSERT INTO quotes (solution_id, users, currency, monthly_total_cents)
-           VALUES ($1, $2, $3, $4)
-           RETURNING id, status, created_at AS "createdAt"`,
-          [solutionId, users, quote.currency, quote.monthlyTotalCents],
-        );
-        const row = header.rows[0];
-        if (!row) throw new Error("No se pudo guardar la cotización");
-
-        for (const [position, line] of quote.lines.entries()) {
-          await client.query(
-            `INSERT INTO quote_lines
-               (quote_id, position, item_id, name, kind, billing_unit, unit_price_cents, quantity, total_cents)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-            [row.id, position, line.id, line.name, line.kind, line.billingUnit, line.unitPriceCents, line.quantity, line.totalCents],
-          );
-        }
+        const row = await insertQuote(client, { solutionId, users, quote });
         await client.query("COMMIT");
         return { id: row.id, status: row.status, createdAt: row.createdAt.toISOString(), solutionId, users, quote };
       } catch (error) {
@@ -62,7 +69,7 @@ export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
       const result = await pool.query<QuoteRow>(
         `SELECT id, solution_id AS "solutionId", status, users, currency,
                 monthly_total_cents AS "monthlyTotalCents", created_at AS "createdAt"
-         FROM quotes ORDER BY created_at DESC LIMIT 50`,
+         FROM quotes WHERE proposal_id IS NULL ORDER BY created_at DESC LIMIT 50`,
       );
       return result.rows.map((row): QuoteSummary => ({
         ...row,
@@ -80,7 +87,7 @@ export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
     async findById(id) {
       const header = await pool.query<QuoteRow>(
         `SELECT id, solution_id AS "solutionId", status, users, currency,
-                monthly_total_cents AS "monthlyTotalCents", created_at AS "createdAt"
+                monthly_total_cents AS "monthlyTotalCents", created_at AS "createdAt", proposal_id AS "proposalId"
          FROM quotes WHERE id = $1`,
         [id],
       );
@@ -110,6 +117,7 @@ export function createPostgresQuoteRepository(pool: Pool): QuoteRepository {
       return {
         id: row.id,
         solutionId: row.solutionId,
+        ...(row.proposalId ? { proposalId: row.proposalId } : {}),
         status: row.status,
         users: row.users,
         createdAt: row.createdAt.toISOString(),

@@ -32,3 +32,21 @@ export function parseProposalBody(body: unknown): ParsedProposalBody {
   }
   return { ok: true, solutions: items };
 }
+
+export type ParsedCreateProposalBody =
+  | { ok: true; clientName: string; solutions: ProposalItem[] }
+  | { ok: false; message: string };
+
+/** Cuerpo de POST /api/proposals: el de la vista previa más clientName. */
+export function parseCreateProposalBody(body: unknown): ParsedCreateProposalBody {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return { ok: false, message: "El cuerpo debe ser un objeto JSON" };
+  }
+  const { clientName, ...rest } = body as { clientName?: unknown };
+  const name = typeof clientName === "string" ? clientName.trim() : "";
+  if (name.length < 1 || name.length > 120) {
+    return { ok: false, message: "clientName debe tener entre 1 y 120 caracteres" };
+  }
+  const parsed = parseProposalBody(rest);
+  return parsed.ok ? { ...parsed, clientName: name } : parsed;
+}

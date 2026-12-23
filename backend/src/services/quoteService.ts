@@ -21,7 +21,8 @@ export function createQuoteService(configuration: ConfigurationService, reposito
       const current = await repository.findById(id);
       if (!current) return { kind: "not_found" };
       const from = current.status;
-      if (!canTransition(from, to) || !(await repository.updateStatus(id, from, to))) return { kind: "conflict" };
+      // El estado de una propuesta manda: sus cotizaciones no cambian por separado.
+      if (current.proposalId || !canTransition(from, to) || !(await repository.updateStatus(id, from, to))) return { kind: "conflict" };
       return { kind: "updated", saved: { ...current, status: to } };
     },
 

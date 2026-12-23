@@ -7,6 +7,8 @@ export interface NewSavedQuote {
   solutionId: string;
   users: number | null;
   quote: Quote;
+  /** Solo en las cotizaciones que pertenecen a una propuesta. */
+  proposalId?: string;
 }
 
 export interface SavedQuote extends NewSavedQuote {

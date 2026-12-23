@@ -1,6 +1,7 @@
 import express from "express";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { inMemoryOptionRepository, type OptionRepository } from "./repositories/optionRepository.js";
+import { createInMemoryProposalRepository, type ProposalRepository } from "./repositories/proposalRepository.js";
 import { inMemoryQuoteRepository, type QuoteRepository } from "./repositories/quoteRepository.js";
 import { inMemorySolutionRepository, type SolutionRepository } from "./repositories/solutionRepository.js";
 import { createCatalogRouter } from "./routes/catalogRoutes.js";
@@ -17,6 +18,7 @@ export function createApp(
   repository: SolutionRepository = inMemorySolutionRepository,
   optionRepository: OptionRepository = inMemoryOptionRepository,
   quoteRepository: QuoteRepository = inMemoryQuoteRepository,
+  proposalRepository: ProposalRepository = createInMemoryProposalRepository(quoteRepository),
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -31,7 +33,7 @@ export function createApp(
   const configuration = createConfigurationService(catalog, optionRepository);
   app.use("/api/solutions", createConfigurationRouter(configuration));
   app.use("/api/quotes", createQuoteRouter(createQuoteService(configuration, quoteRepository)));
-  app.use("/api/proposals", createProposalRouter(createProposalService(configuration)));
+  app.use("/api/proposals", createProposalRouter(createProposalService(configuration, proposalRepository)));
 
   app.use(notFound);
   app.use(errorHandler);
