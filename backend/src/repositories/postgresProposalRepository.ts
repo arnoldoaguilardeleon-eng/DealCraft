@@ -64,5 +64,10 @@ export function createPostgresProposalRepository(pool: Pool): ProposalRepository
       const result = await pool.query<ProposalRow>(`${SELECT} ORDER BY created_at DESC LIMIT 50`);
       return result.rows.map(toSummary);
     },
+    async updateStatus(id, from, to) {
+      // La condición va en el mismo UPDATE: de dos peticiones simultáneas solo una afecta la fila.
+      const result = await pool.query("UPDATE proposals SET status = $2 WHERE id = $1 AND status = $3", [id, to, from]);
+      return result.rowCount === 1;
+    },
   };
 }

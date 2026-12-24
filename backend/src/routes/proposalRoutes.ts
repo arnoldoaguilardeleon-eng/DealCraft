@@ -9,5 +9,6 @@ export function createProposalRouter(service: ProposalService) {
   router.post("/", controller.create);
   router.get("/", controller.list);
   router.get("/:id", controller.getById);
+  router.patch("/:id/status", controller.changeStatus);
   return router;
 }

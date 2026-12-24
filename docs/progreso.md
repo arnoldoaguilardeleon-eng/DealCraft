@@ -26,6 +26,7 @@ Stack: React + TypeScript + Vite · Node + TypeScript + Express · PostgreSQL ·
 | 13 | Integración continua | GitHub Actions: typecheck, pruebas y build en cada push a `main` y en pull requests |
 | 14 | Vista previa de propuesta | `POST /api/proposals/preview` calcula varias soluciones sin guardar; solo backend |
 | 15 | Propuestas guardadas | `POST` y `GET /api/proposals`; migración 006; solo backend |
+| 16 | Estado de propuestas | `PATCH /api/proposals/:id/status`; solo backend |
 
 ## Qué sigue (propuesta, sujeta a revisión)
 

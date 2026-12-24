@@ -78,3 +78,7 @@ Respuesta de ejemplo:
 ```
 
 El cliente nunca envía precios ni totales: cualquier campo extra se rechaza con `400`.
+
+## Estado de una propuesta
+
+`PATCH /api/proposals/:id/status` con `{ "status": "sent" }`. Solo `draft` → `sent` → `accepted`; lo demás responde `409`. No cambia precios ni cotizaciones.

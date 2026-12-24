@@ -1,8 +1,10 @@
 import type { ConfigurationError } from "../domain/configuration/validateConfiguration.js";
 import type { Quote } from "../domain/quote/calculateQuote.js";
+import { canTransition } from "../domain/quote/statusTransitions.js";
 import type { ProposalRepository } from "../repositories/proposalRepository.js";
 import type { ProposalItem } from "../schemas/proposalBody.js";
 import type { SavedProposal } from "../types/savedProposal.js";
+import type { QuoteStatus } from "../types/savedQuote.js";
 import type { ConfigurationService } from "./configurationService.js";
 
 export interface ProposalPreview {
@@ -20,6 +22,11 @@ export type ProposalOutcome =
 export type CreateProposalOutcome =
   | Exclude<ProposalOutcome, { kind: "quoted" }>
   | { kind: "created"; saved: SavedProposal };
+
+export type ProposalStatusOutcome =
+  | { kind: "not_found" }
+  | { kind: "conflict" }
+  | { kind: "updated"; saved: SavedProposal };
 
 export function createProposalService(configuration: ConfigurationService, repository: ProposalRepository) {
   const service = {
@@ -42,6 +49,15 @@ export function createProposalService(configuration: ConfigurationService, repos
 
     list: () => repository.list(),
     findById: (id: string) => repository.findById(id),
+
+    /** Solo cambia el estado de la propuesta: precios y cotizaciones no se tocan. */
+    async changeStatus(id: string, to: QuoteStatus): Promise<ProposalStatusOutcome> {
+      const current = await repository.findById(id);
+      if (!current) return { kind: "not_found" };
+      const from = current.status;
+      if (!canTransition(from, to) || !(await repository.updateStatus(id, from, to))) return { kind: "conflict" };
+      return { kind: "updated", saved: { ...current, status: to } };
+    },
 
     /** Cotiza cada solución con las mismas reglas y precios de siempre. Si una falla, falla toda. */
     async preview(items: ProposalItem[]): Promise<ProposalOutcome> {
